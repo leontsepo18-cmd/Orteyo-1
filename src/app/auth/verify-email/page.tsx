@@ -15,6 +15,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    if(process.env.NEXT_PUBLIC_STATIC_PREVIEW==="1"){setState("missing");setMessage("Email verification is currently unavailable in this preview.");return;}
     const token = new URLSearchParams(window.location.search).get("token");
     if (!token) {
       setState("missing");

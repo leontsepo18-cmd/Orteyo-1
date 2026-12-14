@@ -10,7 +10,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN mkdir -p public
 RUN npx prisma generate
-RUN npm run build
+# Next build checks production secret format; these are disposable build-only values.
+RUN ORTEYO_SESSION_SECRET="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))')" ORTEYO_ENCRYPTION_KEY="$(node -e 'process.stdout.write(require("crypto").randomBytes(32).toString("hex"))')" npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production
@@ -21,5 +22,6 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 
+COPY scripts/start-render.mjs ./start-render.mjs
 EXPOSE 3000
-CMD ["sh", "-c", "npx prisma migrate deploy && HOSTNAME=0.0.0.0 node server.js"]
+CMD ["node", "start-render.mjs"]
